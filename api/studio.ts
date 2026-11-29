@@ -128,11 +128,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       )
         return res.status(400).json({ error: "Unsupported file type." });
       const endpoint = process.env.AWS_ENDPOINT_URL_S3;
-      const bucket = process.env.STORAGE_BUCKET || "portfolio";
-      if (!endpoint)
+      const bucket = process.env.STORAGE_BUCKET || "photo-bucket";
+      if (!endpoint || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY)
         return res
           .status(503)
-          .json({ error: "Neon Object Storage is not configured." });
+          .json({ error: "Neon Object Storage is not configured. Add its endpoint and access credentials to Vercel, then redeploy." });
       const extensions: Record<string, string> = {
         "image/jpeg": "jpg",
         "image/png": "png",
@@ -143,6 +143,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const key = `portfolio/${crypto.randomUUID()}.${extensions[data.type]}`;
       const s3 = new S3Client({
         endpoint,
+        credentials: {
+          accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+          secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        },
         forcePathStyle: true,
         region: process.env.AWS_REGION || "ap-southeast-1",
       });

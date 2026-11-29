@@ -16,10 +16,10 @@ Run `npm run db:setup` to create the additive schema and initialize an empty por
 
 Run `npm run test:live` while the app serves at `http://127.0.0.1:5174`, or set `TEST_BASE_URL` to its local URL. This verifies real database reads, curator protection, inquiry creation, approval, and decline; it deletes its temporary inquiry afterward. Set `PORT=5174` when starting the app if port 5173 is already occupied.
 
-Object Storage has not been provisioned by the Postgres-only setup. File uploads require the bucket and credentials below.
+The production `photo-bucket` exists with `public_read` access. Signed upload, anonymous image read, and browser preflight have been verified. Vercel needs the storage variables from `.env.local` before deployed uploads can work: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, and `AWS_REGION`. Set `STORAGE_BUCKET=photo-bucket`, then redeploy. Never put these credentials in browser-prefixed environment variables.
 
 1. Create or select a Neon project with Object Storage in a supported region (Singapore: `aws-ap-southeast-1`). Create a development branch first. Run `schema.sql` in the branch SQL editor.
-2. Create a `portfolio` bucket with `public_read` access. Configure bucket CORS to allow your exact Vercel domain, the PUT method, and the Content-Type header. Add localhost only for development. Objects are public portfolio assets; never upload private client deliveries here.
+2. Use the existing `photo-bucket` with `public_read` access. Browser preflight must allow your Vercel origin, the PUT method, and the Content-Type header. Objects are public portfolio assets; never upload private client deliveries here.
 3. Copy `.env.example` to `.env.local`, then set the pooled `DATABASE_URL`, storage credentials/endpoint, region, and a unique random `CURATOR_PASSWORD` of at least 20 characters. No secret uses a `VITE_` prefix. Never commit environment files.
 4. Import this directory into Vercel with the Vite preset. Add the same variables in Vercel settings, choosing the production Neon branch for production and a development branch for previews. Vercel deploys `api/studio.ts` automatically.
 5. Open the deployed site, enter Curator studio, and unlock with your password. Add your own portfolio and update the placeholder contact email, biography, and starting prices before sharing. Save the initial portfolio from Details to store it in Neon.

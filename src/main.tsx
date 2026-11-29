@@ -125,7 +125,7 @@ function App() {
     return body;
   }
   async function save(nextPhotos = photos, nextSettings = settings) {
-    if (!authenticated || !online) return;
+    if (!authenticated || !online) return false;
     setBusy(true);
     try {
       await api("save", { photos: nextPhotos, settings: nextSettings });
@@ -136,8 +136,10 @@ function App() {
           ? "Your changes are published."
           : "Saved on this device. Connect Neon to publish.",
       );
+      return true;
     } catch (e) {
       setNotice((e as Error).message);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -235,7 +237,7 @@ function App() {
       }
       if (!url.startsWith("https://"))
         throw new Error("Choose a file or enter an HTTPS image URL.");
-      await save([
+      const saved = await save([
         {
           id: crypto.randomUUID(),
           title: String(data.get("title")),
@@ -246,7 +248,7 @@ function App() {
         },
         ...photos,
       ]);
-      (e.target as HTMLFormElement).reset();
+      if (saved) (e.target as HTMLFormElement).reset();
     } catch (e) {
       setNotice((e as Error).message);
     } finally {
