@@ -24,10 +24,10 @@ export type Inquiry = {
 };
 export const settings: Settings = {
   name: "Jhedver Tan",
-  headline: "The fleeting. The feeling.\nThe forever.",
+  headline: "Making moments count.\nAlways.",
   intro:
     "Honest moments, thoughtfully captured. A collection of love, life, and everything that makes it yours.",
-  email: "hello@jhedvertan.com",
+  email: "jhedvertanphotography@gmail.com",
 };
 export const photos: Photo[] = [];
 
@@ -40,15 +40,18 @@ const placeholderImages = new Set([
   "photo-1511795409834-ef04bbd61622",
   "photo-1441974231531-c6227db76b6e",
   "photo-1522673607200-164d1b6ce486",
-  "photo-1524504388940-b1c1722653e1"
+  "photo-1524504388940-b1c1722653e1",
 ]);
 
 export function removePlaceholderPhotos(items: Photo[]): Photo[] {
-  return items.filter(photo => {
+  return items.filter((photo) => {
     if (!/^[1-9]$/.test(photo.id)) return true;
     try {
       const url = new URL(photo.url);
-      return url.hostname !== "images.unsplash.com" || !placeholderImages.has(url.pathname.slice(1));
+      return (
+        url.hostname !== "images.unsplash.com" ||
+        !placeholderImages.has(url.pathname.slice(1))
+      );
     } catch {
       return true;
     }
@@ -67,7 +70,7 @@ export const categories = [
 export const services = [
   {
     name: "Weddings",
-    price: 35000,
+    price: 15000,
     description:
       "From the quiet anticipation to the last dance. Your day, remembered honestly.",
   },
@@ -79,7 +82,7 @@ export const services = [
   },
   {
     name: "Events & films",
-    price: 15000,
+    price: 10000,
     description:
       "The people, the atmosphere, the in-between. Stories in stills and motion.",
   },
