@@ -23,7 +23,7 @@ export type Inquiry = {
   status: "pending" | "approved" | "declined";
 };
 export const settings: Settings = {
-  name: "Jhedver Tan",
+  name: "jhedver tan",
   headline: "Making moments count.\nAlways.",
   intro:
     "Honest moments, thoughtfully captured. A collection of love, life, and everything that makes it yours.",

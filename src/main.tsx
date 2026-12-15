@@ -311,19 +311,11 @@ function App() {
           <div className="intro-note">
             BASED IN CEBU
             <br />
-            <span>Available for stories everywhere</span>
+            <span>Available for concepts and events</span>
           </div>
           <div className="decor-star">✳</div>
         </section>
         <section id="portfolio" className="portfolio">
-          <div className="section-top">
-            <div className="eyebrow">
-              THE PORTFOLIO <span className="line" />
-            </div>
-            <span className="small-note">
-              A few frames. A thousand feelings.
-            </span>
-          </div>
           <div className="filters">
             <div className="filter-list">
               {categories.map((c) => (
@@ -393,7 +385,6 @@ function App() {
             </div>
           )}
           <div className="collection-end">
-            <span /> MADE OF MOMENTS, MEANT TO BE KEPT <Heart size={13} />
             <span />
           </div>
         </section>
@@ -403,7 +394,7 @@ function App() {
             <span>BEHIND THE LENS</span>
           </div>
           <div>
-            <div className="eyebrow">A LITTLE ABOUT ME</div>
+            <div className="eyebrow">ABOUT THE PHOTOGRAPHER</div>
             <h2>
               Hi, I’m {settings.name.split(" ")[0]}.<br />
               <em>I look for the feeling.</em>
