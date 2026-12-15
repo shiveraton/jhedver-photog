@@ -452,7 +452,8 @@ function App() {
             ))}
           </div>
           <p className="pricing-note">
-            Illustrative starting prices. Every request is reviewed personally.
+            These rates are estimations only. Actual rates may vary as every
+            request is reviewed.
           </p>
         </section>
         <section className="contact">
@@ -632,7 +633,7 @@ function App() {
                 Or set your own (PHP)
                 <input
                   type="number"
-                  min={1000}
+                  min={2500}
                   max={10000000}
                   step={500}
                   value={budget}
