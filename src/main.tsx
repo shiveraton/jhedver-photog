@@ -16,6 +16,7 @@ import {
   Film,
   Heart,
 } from "lucide-react";
+import headerLogo from "../assets/headertm.png";
 import photographerPortrait from "../assets/me.jpg";
 import {
   photos as initialPhotos,
@@ -292,8 +293,11 @@ function App() {
     <>
       <header>
         <a className="brand" href="#">
-          {settings.name}
-          <span>PHOTOGRAPHY</span>
+          <img
+            className="brand-logo"
+            src={headerLogo}
+            alt="Jhedver Tan Photography"
+          />
         </a>
         <nav className={menu ? "open" : ""}>
           <a
