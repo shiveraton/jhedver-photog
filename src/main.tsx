@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
+  MessageCircle,
   Camera,
   Film,
   Heart,
@@ -325,9 +326,7 @@ function App() {
       </header>
       <main>
         <section className="intro">
-          <div className="eyebrow">
-            PHOTOGRAPHS THAT FEEL LIKE YOU
-          </div>
+          <div className="eyebrow">PHOTOGRAPHS THAT FEEL LIKE YOU</div>
           <h1>
             {settings.headline.split("\n").map((line, i) => (
               <React.Fragment key={i}>
@@ -481,9 +480,9 @@ function App() {
         <section className="contact">
           <div className="eyebrow">GOOD PHOTOS START WITH A HELLO</div>
           <h2>
-            Let’s make something
+            Let’s capture moments
             <br />
-            <em>you’ll feel forever.</em>
+            <em>you’ll relive forever.</em>
           </h2>
           <button className="button" onClick={() => setModal("inquiry")}>
             Tell me what you’re dreaming of <ArrowUpRight size={18} />
@@ -502,8 +501,19 @@ function App() {
         <p>
           © {new Date().getFullYear()} {settings.name} Photography
         </p>
-        <a href={`mailto:${settings.email}`}>
+        <a
+          href="https://mail.google.com/mail/?view=cm&fs=1&to=jhedvertanphotography%40gmail.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Say hello <ArrowUpRight size={14} />
+        </a>
+        <a
+          href="https://m.me/jhedvertanphotography"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <MessageCircle size={14} /> Messenger <ArrowUpRight size={14} />
         </a>
         <button className="curator-link" onClick={() => setModal("curator")}>
           <SlidersHorizontal size={13} /> Curator studio
