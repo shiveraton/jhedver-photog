@@ -6,6 +6,8 @@ import {
   X,
   Plus,
   Check,
+  ChevronUp,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
@@ -13,6 +15,7 @@ import {
   Film,
   Heart,
 } from "lucide-react";
+import photographerPortrait from "../assets/me.jpg";
 import {
   photos as initialPhotos,
   removePlaceholderPhotos,
@@ -159,8 +162,8 @@ function App() {
     };
     setBusy(true);
     try {
-      if (online) await api("inquire", inquiry);
-      else {
+      const result = online ? await api("inquire", inquiry) : null;
+      if (!online) {
         const next = [...inquiries, inquiry];
         localStorage.setItem("jt-inquiries", JSON.stringify(next));
         setInquiries(next);
@@ -168,7 +171,9 @@ function App() {
       close();
       setNotice(
         online
-          ? "Request sent. We’ll be in touch by email."
+          ? result.notificationSent
+            ? "Request received. I’ll be in touch soon."
+            : "Request saved, but my email alert failed. Please message me on Facebook too."
           : "Demo request saved on this device; it has not been sent.",
       );
     } catch (e) {
@@ -204,6 +209,13 @@ function App() {
     } catch (e) {
       setNotice((e as Error).message);
     }
+  }
+  async function movePhoto(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (busy || target < 0 || target >= photos.length) return;
+    const next = [...photos];
+    [next[index], next[target]] = [next[target], next[index]];
+    await save(next);
   }
   async function upload(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -384,14 +396,13 @@ function App() {
               </button>
             </div>
           )}
-          <div className="collection-end">
-            <span />
-          </div>
         </section>
         <section id="about" className="about">
-          <div className="about-mark" aria-hidden="true">
-            <Camera size={64} strokeWidth={1} />
-            <span>BEHIND THE LENS</span>
+          <div className="about-image">
+            <img
+              src={photographerPortrait}
+              alt={`${settings.name}, photographer`}
+            />
           </div>
           <div>
             <div className="eyebrow">ABOUT THE PHOTOGRAPHER</div>
@@ -457,6 +468,17 @@ function App() {
           <button className="button" onClick={() => setModal("inquiry")}>
             Tell me what you’re dreaming of <ArrowUpRight size={18} />
           </button>
+          <p>
+            Prefer Messenger?{" "}
+            <a
+              className="text-link"
+              href="https://www.facebook.com/jhedvertanphotography"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Message me on Facebook <ArrowUpRight size={16} />
+            </a>
+          </p>
           <p>
             Choose a package or share your own budget. We’ll find the
             possibilities.
@@ -795,20 +817,42 @@ function App() {
                       </button>
                     </form>
                     <div className="manage-list">
-                      {photos.map((p) => (
+                      <p className="manage-hint">
+                        Use the arrows to set the order shown in your portfolio.
+                      </p>
+                      {photos.map((p, index) => (
                         <div key={p.id}>
                           <span>{p.title}</span>
-                          <button
-                            className="icon"
-                            aria-label={`Remove ${p.title}`}
-                            onClick={() =>
-                              void save(
-                                photos.filter((photo) => photo.id !== p.id),
-                              )
-                            }
-                          >
-                            <X size={16} />
-                          </button>
+                          <div className="manage-actions">
+                            <button
+                              className="icon"
+                              aria-label={`Move ${p.title} up`}
+                              disabled={busy || index === 0}
+                              onClick={() => void movePhoto(index, -1)}
+                            >
+                              <ChevronUp size={16} />
+                            </button>
+                            <button
+                              className="icon"
+                              aria-label={`Move ${p.title} down`}
+                              disabled={busy || index === photos.length - 1}
+                              onClick={() => void movePhoto(index, 1)}
+                            >
+                              <ChevronDown size={16} />
+                            </button>
+                            <button
+                              className="icon"
+                              aria-label={`Remove ${p.title}`}
+                              disabled={busy}
+                              onClick={() =>
+                                void save(
+                                  photos.filter((photo) => photo.id !== p.id),
+                                )
+                              }
+                            >
+                              <X size={16} />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>

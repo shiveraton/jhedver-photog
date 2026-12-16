@@ -645,13 +645,40 @@ select:focus {
 .manage-list {
   margin-top: 25px;
 }
+.manage-hint {
+  font-size: 10px;
+  color: #777;
+  margin-bottom: 10px;
+}
 .manage-list > div {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   border-top: 1px solid var(--line);
   padding: 7px 0;
   font-size: 12px;
+}
+.manage-list > div > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.manage-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+.manage-actions .icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+.manage-actions .icon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 .requests article {
   padding: 20px 0;
@@ -980,6 +1007,3 @@ select:focus {
     transition: none !important;
   }
 }
-
-.about-mark { min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; color: var(--olive); border: 1px solid var(--line); }
-.about-mark span { font-size: 9px; letter-spacing: 2px; }

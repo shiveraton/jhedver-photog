@@ -6,7 +6,7 @@ A responsive TypeScript/React portfolio with category filtering, keyboard-access
 
 Use Node.js 22+, then `npm install` and `npm run dev`. Use `npm.cmd` on Windows when PowerShell blocks npm scripts. `npm run build` checks types and produces `dist`.
 
-`npm run dev` starts Vite and the actual studio API together at `http://127.0.0.1:5173`. It loads `.env` and `.env.local` on the server; keep `DATABASE_URL` and `CURATOR_PASSWORD` there. Without Neon configuration, client requests use a clearly marked local demo and the curator studio stays locked. Closing the studio, signing out, or refreshing clears curator access.
+`npm run dev` starts Vite and the actual studio API together at `http://127.0.0.1:5173`. It loads `.env` and `.env.local` on the server; keep `DATABASE_URL`, `CURATOR_PASSWORD`, and Resend credentials there. Without Neon configuration, client requests use a clearly marked local demo and the curator studio stays locked. Closing the studio, signing out, or refreshing clears curator access.
 
 ## Connect Neon and deploy on Vercel
 
@@ -21,9 +21,11 @@ The production `photo-bucket` exists with `public_read` access. Signed upload, a
 1. Create or select a Neon project with Object Storage in a supported region (Singapore: `aws-ap-southeast-1`). Create a development branch first. Run `schema.sql` in the branch SQL editor.
 2. Use the existing `photo-bucket` with `public_read` access. Browser preflight must allow your Vercel origin, the PUT method, and the Content-Type header. Objects are public portfolio assets; never upload private client deliveries here.
 3. Copy `.env.example` to `.env.local`, then set the pooled `DATABASE_URL`, storage credentials/endpoint, region, and a unique random `CURATOR_PASSWORD` of at least 20 characters. No secret uses a `VITE_` prefix. Never commit environment files.
-4. Import this directory into Vercel with the Vite preset. Add the same variables in Vercel settings, choosing the production Neon branch for production and a development branch for previews. Vercel deploys `api/studio.ts` automatically.
+4. Import this directory into Vercel with the Vite preset. Add the same variables in Vercel settings, choosing the production Neon branch for production and a development branch for previews. Add `RESEND_API_KEY` and `RESEND_TO_EMAIL` there as well. Vercel deploys `api/studio.ts` automatically.
 5. Open the deployed site, enter Curator studio, and unlock with your password. Add your own portfolio and update the placeholder contact email, biography, and starting prices before sharing. Save the initial portfolio from Details to store it in Neon.
-6. Verify an upload, a client request, and approve/decline in another browser. Approval records a status; use the client email link to notify them. Emails and payments are not sent automatically.
+6. Verify an upload, a client request, and approve/decline in another browser. Approval records a status; use the client email link to reply manually. Resend sends an email notification to `RESEND_TO_EMAIL` when a request is saved.
+
+Inquiry notifications use Resend's `onboarding@resend.dev` testing sender, so `RESEND_TO_EMAIL` must match the email address used to register the Resend account unless you verify a domain you own. Set `RESEND_API_KEY` from the Resend dashboard and `RESEND_TO_EMAIL` to that account email. Requests remain saved in Neon if notification delivery fails; check the Vercel function logs and the client is prompted to message the Facebook page as a fallback. Email replies to clients are not sent automatically.
 
 ## Maintenance
 

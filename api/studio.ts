@@ -12,6 +12,64 @@ function authorized(req: VercelRequest) {
   const right = Buffer.from(expected);
   return left.length === right.length && timingSafeEqual(left, right);
 }
+type InquiryEmailData = {
+  name: string;
+  email: string;
+  service: string;
+  budget: number;
+  date: string;
+  message: string;
+};
+export async function sendInquiryNotification(
+  inquiry: InquiryEmailData,
+): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const recipient = process.env.RESEND_TO_EMAIL;
+  if (!apiKey || !recipient) {
+    console.error(
+      "Inquiry email notification is not configured; set RESEND_API_KEY and RESEND_TO_EMAIL.",
+    );
+    return false;
+  }
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "Jhedver Tan Photography <onboarding@resend.dev>",
+        to: [recipient],
+        reply_to: inquiry.email,
+        subject: "New photography inquiry",
+        text: [
+          `Name: ${inquiry.name}`,
+          `Email: ${inquiry.email}`,
+          `Service: ${inquiry.service}`,
+          `Budget: PHP ${inquiry.budget.toLocaleString("en-PH")}`,
+          `Preferred date: ${inquiry.date}`,
+          "",
+          "Message:",
+          inquiry.message || "(No message provided)",
+        ].join("\n"),
+      }),
+    });
+    if (!response.ok) {
+      console.error(
+        `Inquiry email notification failed with status ${response.status}.`,
+      );
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error(
+      "Inquiry email notification request failed.",
+      error instanceof Error ? error.message : "Unknown error",
+    );
+    return false;
+  }
+}
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -67,7 +125,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res
           .status(429)
           .json({ error: "Too many requests. Please try again in an hour." });
-      return res.status(201).json({ ok: true });
+      const notificationSent = await sendInquiryNotification({
+        name,
+        email,
+        service,
+        budget,
+        date,
+        message,
+      });
+      return res.status(201).json({ ok: true, notificationSent });
     }
     if (!authorized(req))
       return res

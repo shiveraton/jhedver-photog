@@ -1,10 +1,12 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import handler from "../api/studio.ts";
+import handler, { sendInquiryNotification } from "../api/studio.ts";
 const password = "a-test-password-at-least-20-characters";
 beforeEach(() => {
   process.env.DATABASE_URL = "postgresql://test:test@example.com/test";
   process.env.CURATOR_PASSWORD = password;
+  delete process.env.RESEND_API_KEY;
+  delete process.env.RESEND_TO_EMAIL;
   delete process.env.AWS_ENDPOINT_URL_S3;
 });
 async function request(method, body, headers = {}) {
@@ -94,6 +96,58 @@ test("invalid inquiry fields are rejected without accessing Neon", async () => {
   data.email = "client@example.com";
   data.budget = -1;
   assert.equal((await request("POST", { action: "inquire", data })).code, 400);
+});
+test("inquiry notification emails the configured Resend account", async () => {
+  process.env.RESEND_API_KEY = "test-resend-key";
+  process.env.RESEND_TO_EMAIL = "owner@example.com";
+  const originalFetch = globalThis.fetch;
+  let email;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, "https://api.resend.com/emails");
+    assert.equal(options.headers.Authorization, "Bearer test-resend-key");
+    email = JSON.parse(options.body);
+    return new Response(null, { status: 200 });
+  };
+  try {
+    assert.equal(
+      await sendInquiryNotification({
+        name: "Client",
+        email: "client@example.com",
+        service: "Portraits",
+        budget: 5000,
+        date: "2027-01-01",
+        message: "A family session",
+      }),
+      true,
+    );
+    assert.deepEqual(email.to, ["owner@example.com"]);
+    assert.equal(email.from, "Jhedver Tan Photography <onboarding@resend.dev>");
+    assert.equal(email.reply_to, "client@example.com");
+    assert.match(email.text, /A family session/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+test("Resend delivery errors are reported without throwing", async () => {
+  process.env.RESEND_API_KEY = "test-resend-key";
+  process.env.RESEND_TO_EMAIL = "owner@example.com";
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(null, { status: 403 });
+  try {
+    assert.equal(
+      await sendInquiryNotification({
+        name: "Client",
+        email: "client@example.com",
+        service: "Portraits",
+        budget: 5000,
+        date: "2027-01-01",
+        message: "",
+      }),
+      false,
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 test("invalid status transitions are rejected", async () => {
   const result = await request(
