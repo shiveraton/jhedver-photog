@@ -34,6 +34,19 @@ const currency = (value: number) =>
     currency: "PHP",
     maximumFractionDigits: 0,
   }).format(value);
+function inquirySummary(inquiry: Inquiry) {
+  return [
+    "Website photography inquiry",
+    `Name: ${inquiry.name}`,
+    `Email: ${inquiry.email}`,
+    `Service: ${inquiry.service}`,
+    `Budget: ${currency(inquiry.budget)}`,
+    `Preferred date: ${inquiry.date}`,
+    "",
+    "Message:",
+    inquiry.message || "(No message provided)",
+  ].join("\n");
+}
 function read<T>(key: string, fallback: T): T {
   try {
     return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
@@ -50,7 +63,9 @@ function App() {
   );
   const [category, setCategory] = useState("All work");
   const [viewer, setViewer] = useState<string | null>(null);
-  const [modal, setModal] = useState<"inquiry" | "curator" | null>(null);
+  const [modal, setModal] = useState<
+    "inquiry" | "inquiry-confirmation" | "curator" | null
+  >(null);
   const [menu, setMenu] = useState(false);
   const [tab, setTab] = useState("Portfolio");
   const [token, setToken] = useState("");
@@ -58,6 +73,11 @@ function App() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [budget, setBudget] = useState(15000);
   const [service, setService] = useState("Weddings");
+  const [submittedInquiry, setSubmittedInquiry] = useState<{
+    inquiry: Inquiry;
+    online: boolean;
+    notificationSent: boolean | null;
+  } | null>(null);
   const [notice, setNotice] = useState("");
   const [online, setOnline] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -106,6 +126,7 @@ function App() {
     if (modal === "curator") logout();
     setModal(null);
     setViewer(null);
+    setSubmittedInquiry(null);
   }
   function logout() {
     setAuthenticated(false);
@@ -168,14 +189,13 @@ function App() {
         localStorage.setItem("jt-inquiries", JSON.stringify(next));
         setInquiries(next);
       }
-      close();
-      setNotice(
-        online
-          ? result.notificationSent
-            ? "Request received. I’ll be in touch soon."
-            : "Request saved, but my email alert failed. Please message me on Facebook too."
-          : "Demo request saved on this device; it has not been sent.",
-      );
+      setSubmittedInquiry({
+        inquiry,
+        online,
+        notificationSent: online ? result.notificationSent : null,
+      });
+      setNotice("");
+      setModal("inquiry-confirmation");
     } catch (e) {
       setNotice((e as Error).message);
     } finally {
@@ -283,7 +303,7 @@ function App() {
             Portfolio
           </a>
           <a href="#about" onClick={() => setMenu(false)}>
-            The photographer
+            About
           </a>
           <a href="#services" onClick={() => setMenu(false)}>
             Services
@@ -306,7 +326,7 @@ function App() {
       <main>
         <section className="intro">
           <div className="eyebrow">
-            <span /> PHOTOGRAPHS THAT FEEL LIKE YOU
+            PHOTOGRAPHS THAT FEEL LIKE YOU
           </div>
           <h1>
             {settings.headline.split("\n").map((line, i) => (
@@ -459,7 +479,7 @@ function App() {
           </p>
         </section>
         <section className="contact">
-          <div className="eyebrow">GOOD STORIES START WITH A HELLO</div>
+          <div className="eyebrow">GOOD PHOTOS START WITH A HELLO</div>
           <h2>
             Let’s make something
             <br />
@@ -468,17 +488,6 @@ function App() {
           <button className="button" onClick={() => setModal("inquiry")}>
             Tell me what you’re dreaming of <ArrowUpRight size={18} />
           </button>
-          <p>
-            Prefer Messenger?{" "}
-            <a
-              className="text-link"
-              href="https://www.facebook.com/jhedvertanphotography"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Message me on Facebook <ArrowUpRight size={16} />
-            </a>
-          </p>
           <p>
             Choose a package or share your own budget. We’ll find the
             possibilities.
@@ -558,6 +567,48 @@ function App() {
                 <ChevronRight />
               </button>
             </div>
+          </>
+        ) : modal === "inquiry-confirmation" && submittedInquiry ? (
+          <>
+            <div className="eyebrow">REQUEST RECEIVED</div>
+            <h2>
+              Thanks for <em>reaching out.</em>
+            </h2>
+            {submittedInquiry.online ? (
+              <p>
+                {submittedInquiry.notificationSent
+                  ? "Your request is saved in my studio, and I’ve received an email notification."
+                  : "Your request is saved in my studio, but my email notification failed. Sending it through Messenger is another way to reach me."}
+              </p>
+            ) : (
+              <p className="demo-banner">
+                Preview mode · your request is saved only in this browser, not
+                in the studio database.
+              </p>
+            )}
+            <p>
+              Review this summary, then continue to Messenger and press Send to
+              share it with my Facebook Page.
+            </p>
+            <pre className="inquiry-summary">
+              {inquirySummary(submittedInquiry.inquiry)}
+            </pre>
+            <a
+              className="button"
+              href={`https://m.me/jhedvertanphotography?text=${encodeURIComponent(
+                inquirySummary(submittedInquiry.inquiry),
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+            >
+              Continue to Messenger <ArrowUpRight size={17} />
+            </a>
+            <p className="fine-print">
+              Messenger won’t send anything until you press Send. The summary
+              includes the information above, which will be shared with Facebook
+              if you send it.
+            </p>
           </>
         ) : modal === "inquiry" ? (
           <>

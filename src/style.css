@@ -582,6 +582,15 @@ select:focus {
   font-size: 10px;
   margin-bottom: 0;
 }
+.inquiry-summary {
+  max-height: 220px;
+  overflow: auto;
+  padding: 14px;
+  background: #edeee4;
+  font: 11px/1.6 "DM Sans", sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .demo-banner {
   background: #e8ebde;
   padding: 12px;
